@@ -6,14 +6,14 @@ using Interpolations: interpolate, Gridded, Linear, extrapolate, Line
 
 const DIMS_DOC = """
 The input values are:
-- `d`: Diameter of the duct [\$mm\$].
-- `vt`: Thickness of the butterfly valve inside the duct [\$mm\$]
-- `l`: Length of the duct [\$mm\$].
-- `v`: Volume of the product chamber [\$m^3\$].
+- `d`: Diameter of the duct [``mm``].
+- `vt`: Thickness of the butterfly valve inside the duct [``mm``]
+- `l`: Length of the duct [``mm``].
+- `v`: Volume of the product chamber [``m^3``].
 """
 const UNITS_DOC = """
 If provided with `Unitful.Quantity` inputs, the geometry parameters will be converted to the
-expected units (mm for lengths, m^3 for volume) before calculation, and the result will 
+expected units (``mm`` for lengths, ``m^3`` for volume) before calculation, and the result will 
 have Unitful units as well. If provided with plain floats, plain floats will be returned.
 """
 
@@ -123,7 +123,8 @@ const beta_ext = extrapolate(beta_interp, Line())
     $(SIGNATURES)
 
 Compute the equipment capability line for given geometry parameters.
-The resulting object can be called with a pressure in mTorr to get the corresponding mass flow rate in kg/hr.
+
+The resulting object can be called with a pressure in ``mTorr`` to get the corresponding mass flow rate in ``kg/hr``.
 The line's slope and intercept can be accessed with `line.k` and `line.b`, respectively.
 
 $(UNITS_DOC)
@@ -150,8 +151,8 @@ end
 """
     $(SIGNATURES)
 
-Call `eq_cap_line` to get the equipment capability line for the given geometry parameters, 
-then evaluate that line with mass flow rate `m` in kg/hr to get minimum controllable pressure in mTorr.
+Call [`eq_cap_line`](@ref) to get the equipment capability line for the given geometry parameters, 
+then evaluate that line with mass flow rate `m` in ``kg/hr`` to get minimum controllable pressure in ``mTorr``.
 
 $(UNITS_DOC)
 
@@ -180,7 +181,7 @@ const pch_sep_interp = [extrapolate(interpolate((VOLUME_SAMPLE, D_SAMPLE, DA_SAM
     $(SIGNATURES)
 
 Compute the pressures at the four mass flow rate sample points for given geometry parameters.
-The resulting vector is in the same order as `M_DOT`, and has units of mTorr
+The resulting vector is in the same order as `M_DOT`, and has units of ``mTorr``
 
 $(UNITS_DOC)
 

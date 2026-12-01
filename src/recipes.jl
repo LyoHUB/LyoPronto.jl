@@ -71,6 +71,7 @@ This recipe defaults to showing a line with no markers, but markers can be added
     exptfplot!(time, T1, [T2, ...]; nmarks=Inf, showline=false, labsuffix=", exp.")
 
 Plot recipe for one or more experimentally measured product temperatures, all at same times.
+
 This recipe adds one series for each passed temperature series, with labels defaulting to `"T_{fi}"*labsuffix`.
 
 $nmarks_doc 
@@ -143,6 +144,7 @@ end
     exptvwplot!(time, T1, [T2, ...]; skip=1, nmarks=Inf, showline=false, labsuffix=", exp.")
 
 Plot recipe for a set of experimentally measured vial wall temperatures.
+
 This recipe adds one series for each passed temperature series, with labels defaulting to `"T_{vwi}"*labsuffix`.
 `skip` is an integer, indicating how many points to skip at a time, so that 
 the dotted line looks dotted even with noisy data.
@@ -361,7 +363,7 @@ end
     tendplot(t_end1, t_end2)
     tendplot!(t_end1, t_end2)
 
-Plot recipe that adds a labeled vertical line to the plot at time `t_end`. 
+Plot recipe that adds a labeled vertical line to the plot at time `t_end`.
 A default label and styling are applied, but these can be modified by keyword arguments as usual
 If two time points are passed, a light shading is applied between instead of a vertical line.
 """
