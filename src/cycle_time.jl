@@ -1,11 +1,11 @@
 # This code maybe belongs somewhere else but not sure where yet.
 """
     $(SIGNATURES)
-    
-Identify the end of primary drying using second derivative of Pirani pressure.
 
+Identify the end of primary drying using either the second derivative of Pirani pressure or an onset-offset determination.
 
 # Arguments
+
 - `t`: time points
 - `pch_pir`: Pirani pressure at given times
 - `kind`: `Val(:der2)` for maximum of second derivative, `Val(:onoff)` for onset and offset.

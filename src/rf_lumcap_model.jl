@@ -1,4 +1,9 @@
 
+"""
+    $(SIGNATURES)
+
+Compute the shape factor for a given Bi number.
+"""
 function shapefac(Bi)
     charfunc(x) = -x*besselj1(x) + Bi*besselj0(x)
     λm = zeros(200)
@@ -79,6 +84,11 @@ $(RF_PARAMS_DOC)
 """
 ParamObjRF
 
+"""
+    $(SIGNATURES)
+
+Construct a ParamObjRF from a tuple of tuples.
+"""
 function ParamObjRF(tuptup::Tuple) 
     # Check the proper number of fields
     length.(tuptup) == (4, 3, 3, 4, 3, 3) || error("ParamObjRF tuple-of-tuple structure is wrong.")
@@ -99,7 +109,7 @@ end
 """
     $(SIGNATURES)
 
-Compute the mass flow and  heat transfer terms for the lumped-capacitance microwave-assisted model.
+Compute the mass flow and heat transfer terms for the lumped-capacitance microwave-assisted model.
 
 Returns a named tuple with the following fields, all as Unitful quantities:
 - `md`: mass flow rate (g/hr)
@@ -153,7 +163,7 @@ end
 
 Compute the right-hand-side function for the ODEs making up the lumped-capacitance microwave-assisted model.
 
-To access the values of the various heat transfer terms, use `[calc_md_Q](@ref)` to compute them; that function is used internally by this function.
+To access the values of the various heat transfer terms, use [`calc_md_Q`](@ref) to compute them; that function is used internally by this function.
 
 `du` refers to `[dmf/dt, dTf/dt, dTvw/dt]`, with `u = [mf, Tf, Tvw]`.
 `u` is taken without units but assumed to have the units of `[g, K, K]` (which is internally added).
@@ -161,7 +171,6 @@ To access the values of the various heat transfer terms, use `[calc_md_Q](@ref)`
 
 Use the `ParamObjRF` type to hold the parameters. 
 $(RF_PARAMS_DOC)
-
 """
 function lumped_cap_rf!(du, u, params::ParamObjRF, tn)
 
@@ -189,24 +198,38 @@ function lumped_cap_rf!(du, u, params::ParamObjRF, tn)
     du[3] = ustrip(u"K/hr", dT_vw)
 end
 
+"""
+    $(SIGNATURES)
+
+Compute the initial state vector for the RF model.
+"""
 function calc_u0(po::ParamObjRF)
     Tsh0_nd = ustrip(u"K", float(po.Tsh(0u"s")))
     # return ustrip.((u"g", u"K", u"K"), (po.mf0, Tsh0, Tsh0))
     return [ustrip(u"g", po.mf0), Tsh0_nd, Tsh0_nd]
 end
+"""
+    $(SIGNATURES)
+
+Get the non-smooth time points for the RF model parameters.
+"""
 function get_tstops(po::ParamObjRF)
     get_tstops((po.Tsh, po.pch, po.P_per_vial))
 end
 
+"""
+    $(SIGNATURES)
+
+Construct an ODEProblem for the RF model.
+"""
 function ODEProblem(po::ParamObjRF; u0 = calc_u0(po), tspan=(0.0, 400.0))
     tstops = get_tstops(po)
     return ODEProblem{true, SciMLBase.FullSpecialize}(lumped_cap_rf!, u0, tspan, po; 
         tstops = tstops, callback=end_drying_callback, dt=0.1)
 end
 
-
-@doc raw"""
-    qrf_integrate(sol, RF_params)
+"""
+    $(SIGNATURES)
 
 Compute the integral over time of each heat transfer mode in the lumped capacitance model.
 

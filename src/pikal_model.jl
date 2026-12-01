@@ -132,15 +132,39 @@ const lyo_1d_dae_f = ODEFunction{true, SciMLBase.AutoSpecialize}(lyo_1d_dae!, ma
 # -------------------------------------------
 # Define how a ParamObjPikal maps to an ODEProblem
 
-# Define how u0, tstops, and initial time should be calculated for a given ParamObjPikal
+"""
+    $(SIGNATURES)
+
+Calculate initial values for the Pikal model.
+"""
 function calc_u0(po::ParamObjPikal)
     return [ustrip(u"cm", po.hf0), ustrip(u"K", float(po.Tsh(0u"s")))]
 end
+
+"""
+    $(SIGNATURES)
+
+Get the discontinuous times for the Pikal model.
+"""
 function get_tstops(po::ParamObjPikal)
     get_tstops((po.Tsh, po.pch))
 end
+
+"""
+    $(SIGNATURES)
+
+Get the initial time for the Pikal model, when equations become well-behaved.
+"""
 get_t0(po::ParamObjPikal) = get_t0(po.Tsh, po.pch)
 
+"""
+    $(SIGNATURES)
+
+Create an ODEProblem for the Pikal model.
+
+Returns an `ODEProblem` initialized with the parameters in `po`, according to 
+[`get_tstops`](@ref), [`calc_u0`](@ref), and [`get_t0`](@ref).
+"""
 function ODEProblem(po::ParamObjPikal; u0=calc_u0(po), tspan=(0.0, 1000.0))
     tstops = get_tstops(po)
     t0 = get_t0(po)
@@ -160,6 +184,13 @@ struct RpEstimator{plural}
     Tf_interp
 end
 
+"""
+    $(SIGNATURES)
+
+Create an `RpEstimator` from a `ParamObjPikal` and experimental data.
+
+Returns an `RpEstimator` that can be used to compute ``R_p`` and ``h_d`` from the experimental data.
+"""
 function RpEstimator(po::ParamObjPikal, efd::ExpFitData)
     tfs = Tuple(o for o in efd.data if o isa TfData)
     isempty(tfs) && throw(ArgumentError("ExpFitData must contain at least one TfData object"))
@@ -176,12 +207,21 @@ function Base.show(io::IO, re::RpEstimator{plural}) where plural
     return print(io, "RpEstimator{$plural}(...)")
 end
 
+"""
+    $(SIGNATURES)
+
+Get a specific temperature series from an `RpEstimator`.
+"""
 function Base.getindex(re::RpEstimator{true}, i)
     return RpEstimator{false}(re.po, re.efd, re.Tfs[i], re.Tf_interp[i])
 end
 Base.length(re::RpEstimator{false}) = length(re.Tf_interp.t)
 
+"""
+    $(SIGNATURES)
 
+The right-hand side function for the ``R_p`` DAE.
+"""
 function dae_Rp!(du, u, p, tn)
     t = tn*u"hr"
     hd = u[1]*u"cm"
@@ -208,6 +248,11 @@ function dae_Rp!(du, u, p, tn)
 end
 const dae_Rpf = ODEFunction(dae_Rp!, mass_matrix=Diagonal([1.0, 0]))
 
+"""
+    $(SIGNATURES)
+
+Compute the initial time for an `RpEstimator`.
+"""
 function get_t0(re::RpEstimator{false})
     (; Tf_interp, po) = re
     tr = Tf_interp.t
@@ -230,6 +275,11 @@ function get_t0(re::RpEstimator{false})
     return ustrip(u"hr", t0)
 end
 
+"""
+    $(SIGNATURES)
+
+Create an `ODEProblem` for an `RpEstimator`.
+"""
 ODEProblem(::RpEstimator{true}) = error("Cannot create ODEProblem for multiple Tf at once. Index into the RpEstimator to choose a Tf series.")
 function ODEProblem(re::RpEstimator{false}; u0=[0.0,0], tspan=(get_t0(re), ustrip(u"hr", re.Tf_interp.t[end])))
     return ODEProblem(dae_Rpf, u0, tspan, re; tstops=ustrip.(u"hr", re.Tf_interp.t), initializealg=BrownFullBasicInit())
@@ -239,9 +289,9 @@ end
     $(SIGNATURES)
 
 For experimental conditions given by a `po` and experimental data given by `efd`, 
-compute the effective \$R_p\$ and dry layer height \$h_d\$ over time.
+Compute the effective ``R_p`` and dry layer height ``h_d`` over time.
 
-Since `po` is a a `ParamObjPikal`, you will need to construct that object--the value of \$R_p\$ 
+Since `po` is a a `ParamObjPikal`, you will need to construct that object--the value of ``R_p`` 
 will not be used here, so set it to any dummy value. 
 
 If `efd` has multiple temperature series, pass an index `i` to select which series to use. 
