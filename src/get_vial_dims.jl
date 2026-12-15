@@ -110,7 +110,7 @@ end
 """
     make_outlines(dims, Vfill)
 
-Return a sequence of points (ready to be made into `Plots.Shape`s for the vial and fill volume, with Unitful dimensions, for given vial dimensions.
+Return a sequence of points (ready to be made into `Plots.Shape`s) for the vial and fill volume, with Unitful dimensions, for given vial dimensions.
 
 This is a convenience function for making figures illustrating fill depth.
 """

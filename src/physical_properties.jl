@@ -11,17 +11,19 @@ const σ = 5.670367e-8u"W/m^2/K^4"
 
 # -------- Approximately constant properties
 """
-Heat of sublimation of ice
-Approximate: coresponds to 254K or 225K
-From Feistel and Wagner, 2006
+Heat of sublimation of ice.
+
+Approximate: corresponds to 254K or 225K.
+From Feistel and Wagner, 2006.
 """
 const ΔHsub = 2838.0u"kJ/kg"
 const ΔH = ΔHsub
 const θsub = ΔHsub*Mw/u"R" |> u"K"
 
 """
-Thermal conductivity of ice
-From Slack, 1980
+Thermal conductivity of ice.
+
+From Slack, 1980.
 200K : .032 W/cmK
 250K : .024 W/cmK
 273K : .0214 W/cmK
@@ -29,8 +31,9 @@ From Slack, 1980
 const k_ice = 2.4u"W/m/K"
 
 """
-Ice heat capacity
-IAPWS for ice: use triple point value for simplicity
+Ice heat capacity.
+
+IAPWS for ice: use triple point value for simplicity.
 """
 const cp_ice = 2.09e3u"J/kg/K"
 
@@ -41,20 +44,23 @@ const rho_ice = 0.918u"g/cm^3"
 const ρ_ice = rho_ice
 
 """
-Glass thermal conductivity
-From Bansal and Doremus 1985, rough estimate based an a sodium borosilicate glass
+Glass thermal conductivity.
+
+From Bansal and Doremus 1985, rough estimate based on a sodium borosilicate glass.
 """
 const k_gl = 1.0u"W/m/K"
 
 """
-Glass heat capacity
-Rough estimate from Bansal and Doremus 1985, "Handbook of Glass Properties"
+Glass heat capacity.
+
+Rough estimate from Bansal and Doremus 1985, "Handbook of Glass Properties".
 """
 const cp_gl = 839.0u"J/kg/K"
 
 """
-Glass density
-SCHOTT measurement, posted online
+Glass density.
+
+SCHOTT measurement, posted online.
 """
 const ρ_gl = 2.23u"g/cm^3" 
 const rho_glass = ρ_gl
@@ -66,21 +72,23 @@ const ϵpp_gl = εpp_gl
 
 
 """
-Thermal conductivity of sucrose, Caster grade powder
-From McCarthy and Fabre, 1989 book chapter
+Thermal conductivity of sucrose, Caster grade powder.
+
+From McCarthy and Fabre, 1989 book chapter.
 """
 const k_sucrose = 0.139u"W/m/K"
 
 """
-Density of sucrose, Caster grade powder
-From McCarthy and Fabre, 1989 book chapter
+Density of sucrose, Caster grade powder.
+
+From McCarthy and Fabre, 1989 book chapter.
 """
 const ρ_sucrose = 892u"kg/m^3"
 
 """
-Water vapor viscosity in dilute limit
+Water vapor viscosity in dilute limit.
 
-From Hellmann and Vogel, 2015
+From Hellmann and Vogel, 2015.
 250K: 8.054 μPa*s
 260K: 8.383 μPa*s
 270K: 8.714 μPa*s
@@ -91,8 +99,7 @@ const μ_vap = 8.1 * u"μPa*s"
 # Definitely varying properties
 
 """
-    calc_psub(T) 
-    calc_psub(T::Q) where Q<:Quantity
+    $(SIGNATURES)
 
 Compute pressure (in Pascals) of sublimation at temperature `T` in Kelvin.
 
@@ -103,13 +110,16 @@ calc_psub(T) = 359.7e10 * exp(-θsub/(T*u"K")) # Dimensionless: Pa
 calc_psub(T::Q) where Q<:Unitful.Temperature = 359.7e10*u"Pa" * exp(-θsub/uconvert(u"K",T))
 
 """
-Using the same Arrhenius fit as `calc_psub`, compute the sublimation temperature at a given pressure.
+    $(SIGNATURES)
+
+Compute the sublimation temperature at a given pressure using the same Arrhenius fit as [`calc_psub`](@ref).
 """
 calc_Tsub(p::Q) where Q<:Unitful.Pressure = -θsub/log(p/359.7e10u"Pa")
 
 
 """
 Single-purpose module for computing the dielectric loss coefficient of ice, as a function of temperature and frequency.
+
 This module exports a function `ϵppf(T, f)` for doing so.
 (Set as a separate module just to keep namespaces clean.)
 This code is a nearly-direct implementation of the correlation, Eqs. 3-6 presented in:
@@ -141,10 +151,13 @@ const Cref = [1.175, 1.168, 1.129, 1.088, 1.073, 1.062, 1.056, 1.038, 1.024]
 const B_interp = LinearInterpolation(Bref, Tref, extrapolation=ExtrapolationType.Linear)
 const C_interp = LinearInterpolation(Cref, Tref, extrapolation=ExtrapolationType.Linear)
 
-@doc """
+"""
     ϵppf(T, f)
+    eppf(T, f)
+    εppf(T, f)
 
 Compute the dielectric loss of ice as a function of temperature and frequency.
+
 Expects temperature in Kelvin and frequency in Hz, with Unitful units.
 """
 function ϵppf(T, f)

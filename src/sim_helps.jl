@@ -2,7 +2,7 @@
 # ---------------------------------
 # Callback for end of drying
 """
-    end_cond(u, t, integ)
+    $(SIGNATURES)
 
 Compute the end condition for primary drying (that `mf` or `hf` approaches zero).
 """
@@ -28,7 +28,9 @@ const end_drying_callback = ContinuousCallback(end_cond, terminate!, save_positi
     A2
 end
 RpFormFit(;R0, A1, A2) = RpFormFit(R0, A1, A2)
-@doc """
+"""
+    $(SIGNATURES)
+
 A convenience type for dealing with the common functional form given to Rp and Kv.
 
 An object `Rp = RpFormFit(A, B, C)` can be called as `Rp(x)`, which simply computes `A + B*x/(1 + C*x)`.
@@ -53,13 +55,13 @@ end
 end
 
 
-@doc """
+"""
     RampedVariable(constant_setpt)
     RampedVariable(setpts, ramprate)
     RampedVariable(setpts, ramprates, holds)
 
 A convenience type for computing temperatures, pressures, etc. with multiple setpoints in sequence,
-and linear interpolation according to a fixed ramp rate between set points
+and linear interpolation according to a fixed ramp rate between set points.
 
 Three main constructors are available:
 For a non-varying value, call with one argument:
@@ -216,7 +218,7 @@ end
 end
 (cpp::ConstPhysProp)(args...) = cpp.val
 Base.show(io::IO, cpp::ConstPhysProp) = print(io, "ConstPhysProp($(cpp.val))")
-@doc """
+"""
     ConstPhysProp(val)
 
 Make a constant physical properties callable.

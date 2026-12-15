@@ -17,28 +17,30 @@ For fitting with an optimization solver:
 For fitting with nonlinear least squares solver:
 - `err_exp_datum!(sol, st, dat::MyDatum, weight; verbose=false)` or `err_exp_datum!(sol, dat::MyDatum, weight; verbose=false)`, depending on if `time_bound_data` is true or false
 - `num_errs(md::MyDatum)`: return the number of residuals associated with your data type. This is used to determine the size of the residual vector for nonlinear least squares fitting.  
-
 """
 abstract type AbstractExpDatum end
 
 """
     time_bound_data(obj::AbstractExpDatum)::Bool
-Trait for identifying whether a given type should be associated with a time vector
+
+Trait for identifying whether a given type should be associated with a time vector.
 """
 function time_bound_data end
 
 """
     $(SIGNATURES)
+
 Check if a given instance of an `AbstractExpDatum` subtype has its own self-contained time vector.
 
-This is strictly false if `time_bound_data` is false
+This is strictly false if `time_bound_data` is false.
 """
 function has_timevec end
 
 """
-    $(SIGNATURES)
+$(SIGNATURES)
+
 Check if a given instance of an `AbstractExpDatum` subtype has a nontrivial set of time indices.
-    
+
 "Nontrivial" in this case means that the indices do not start at 1 and/or do not increment by 1, i.e. the data series is not aligned with the start of the time vector or is not contiguous.
 """
 function nontrivial_t_range end
@@ -166,6 +168,7 @@ num_errs(td::TvwSeriesData) = length(td.t_range)
 
 """
     TvwEndData(Tvw_end)
+
 A single experimental vial-wall (Tvw) temperature endpoint, for use in [`ExpFitData`](@ref).
 """
 struct TvwEndData{T1} <: AbstractExpDatum
